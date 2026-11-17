@@ -1,0 +1,15 @@
+#' Grid points over a rectangle
+#'
+#' Centres of square cells that cover the rectangle.
+#'
+#' @param x_range Lower and upper limit of x, a vector of length two.
+#' @param y_range Lower and upper limit of y, a vector of length two.
+#' @param step Side of a cell, in the unit of coordinates.
+#' @return A data frame with columns `x` and `y`, one row per grid point.
+#' @export
+lmk_grid_points <- function(x_range, y_range, step) {
+  xs <- seq(x_range[1] + step / 2, x_range[2] - step / 2, by = step)
+  ys <- seq(y_range[1] + step / 2, y_range[2] - step / 2, by = step)
+  grid <- expand.grid(x = xs, y = ys)
+  return(grid)
+}
