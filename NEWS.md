@@ -1,3 +1,3 @@
-# localmarks (development version)
+# localmarks 0.0.0.9000
 
-* Initial CRAN submission.
+* Initial development version.

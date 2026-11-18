@@ -19,3 +19,6 @@ A data frame with columns \code{x} and \code{y}, one row per grid point.
 \description{
 Centres of square cells that cover the rectangle.
 }
+\examples{
+lmk_grid_points(c(0, 30), c(0, 20), step = 10)
+}
