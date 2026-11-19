@@ -1,6 +1,8 @@
 #' Grid points over a rectangle
 #'
-#' Centres of square cells that cover the rectangle.
+#' Centres of the square cells that fit inside the rectangle, starting from
+#' the lower limits. The cells cover the whole rectangle when its sides are
+#' multiples of `step`.
 #'
 #' @param x_range Lower and upper limit of x, a vector of length two.
 #' @param y_range Lower and upper limit of y, a vector of length two.

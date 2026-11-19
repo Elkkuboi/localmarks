@@ -17,7 +17,9 @@ lmk_grid_points(x_range, y_range, step)
 A data frame with columns \code{x} and \code{y}, one row per grid point.
 }
 \description{
-Centres of square cells that cover the rectangle.
+Centres of the square cells that fit inside the rectangle, starting from
+the lower limits. The cells cover the whole rectangle when its sides are
+multiples of \code{step}.
 }
 \examples{
 lmk_grid_points(c(0, 30), c(0, 20), step = 10)

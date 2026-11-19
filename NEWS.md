@@ -1,3 +1,6 @@
 # localmarks 0.0.0.9000
 
-* Initial development version.
+* First version. `lmk_neighbourhoods()` finds the neighbours of the reference
+  points and `lmk_indices()` computes sums and statistics of their marks.
+* `lmk_set_weights()` weights the neighbours by distance and
+  `lmk_cut_by_zone()` keeps only the neighbours in the same zone.
