@@ -118,15 +118,16 @@ lmk_stat_gini_simpson <- function(v, w) {
   if (length(v) < 2) {
     return(NA_real_)
   }
-  p <- w / sum(w)
-  share <- rowsum(p, v)
-  gs <- (1 - sum(share^2)) / (1 - sum(p^2))
+  # Same as (1 - sum(P^2)) / (1 - sum(p^2)), but exactly 0 for one class
+  share <- rowsum(w, v)
+  gs <- (sum(share)^2 - sum(share^2)) / (sum(w)^2 - sum(w^2))
   return(gs)
 }
 
 # Weighted quantiles by linear interpolation between the sorted values
 weighted_quantile <- function(v, w, probs) {
-  o <- order(v)
+  # Equal values are sorted by weight, so the row order does not matter
+  o <- order(v, w)
   v <- v[o]
   w <- w[o]
   n <- length(v)
