@@ -6,7 +6,7 @@
 \alias{localmarks-package}
 \title{localmarks: Local Indices of Marked Point Patterns}
 \description{
-Computes local indices of a marked point pattern, such as a map of trees. The neighbours of each reference point are found within a given radius, and sums and statistics of their marks are computed. The neighbours can be weighted by distance and limited to the same zone.
+Computes local indices of a marked point pattern, such as a map of trees. The neighbours of each reference point are found within a given radius, and sums and statistics of their marks are computed. The neighbours can be weighted by distance and limited to the same zone. Gaps in the pattern can be looked for with a donut test, which compares the number of points in a disc with the number in a ring of the same area around it.
 }
 \author{
 \strong{Maintainer}: Elias Wuolijoki \email{elias.wuolijoki@gmail.com}

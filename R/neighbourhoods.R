@@ -41,12 +41,24 @@ lmk_neighbourhoods <- function(x, y, r, at = NULL) {
   return(nb)
 }
 
-# Pairs of points that are at most r apart, and their distances
-find_pairs <- function(from_xy, to_xy, r) {
+# Rows of the points that are at most r away from each reference point
+find_neighbours <- function(from_xy, to_xy, r) {
   # divspot gives import warnings of its own when it is first loaded
   neighbours <- suppressWarnings(
     divspot::ds_compute_geometric_graph_from_to(from_xy, to_xy, r * (1 + 1e-9))
   )
+  return(neighbours)
+}
+
+# Number of points that are at most r away from each reference point
+count_within <- function(from_xy, to_xy, r) {
+  n <- lengths(find_neighbours(from_xy, to_xy, r))
+  return(n)
+}
+
+# Pairs of points that are at most r apart, and their distances
+find_pairs <- function(from_xy, to_xy, r) {
+  neighbours <- find_neighbours(from_xy, to_xy, r)
   from <- rep(seq_along(neighbours), lengths(neighbours))
   to <- unlist(neighbours)
   o <- order(from, to)

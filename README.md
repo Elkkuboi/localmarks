@@ -48,3 +48,35 @@ nb   <- lmk_neighbourhoods(trees$X, trees$Y, r = 20, at = grid)
 res  <- lmk_indices(trees, nb, total = c("ba", "con", "dead"),
                     value = c("DBH", "H"), class = "Species", per = 1e4)
 ```
+
+## Donut
+
+`lmk_donut()` looks for gaps. It places a donut around each reference point:
+an inner disc of radius `r` and around it a ring of the same area. Where the
+points are evenly spread, about half of the points of the donut are in the
+ring, and in the middle of a gap almost all of them are. `p` is the posterior
+probability that the share of the ring is greater than `theta0`.
+
+``` r
+set.seed(1)
+trees <- data.frame(x = runif(3000, 0, 200), y = runif(3000, 0, 200))
+trees <- trees[(trees$x - 100)^2 + (trees$y - 100)^2 > 15^2, ]
+at <- data.frame(x = c(100, 50), y = c(100, 50))
+lmk_donut(trees$x, trees$y, r = 13, at = at, theta0 = 0.85)
+#>     x   y  r n_in n_ring            p
+#> 1 100 100 13    0     32 9.953138e-01
+#> 2  50  50 13   44     40 4.294601e-16
+```
+
+The first reference point is in the middle of a gap of radius 15 and the
+second one is among the trees. On a grid, `p` is high in the middle of the
+gap:
+
+``` r
+grid <- lmk_grid_points(c(25, 175), c(25, 175), step = 1)
+res <- lmk_donut(trees$x, trees$y, r = 13, at = grid, theta0 = 0.85)
+p <- matrix(res$p, nrow = 150)
+image(unique(grid$x), unique(grid$y), p, asp = 1, xlab = "x", ylab = "y",
+      col = hcl.colors(12, "Blues", rev = TRUE))
+points(trees$x, trees$y, pch = ".")
+```
