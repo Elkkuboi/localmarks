@@ -3,6 +3,7 @@
 export(lmk_cut_by_zone)
 export(lmk_donut)
 export(lmk_grid_points)
+export(lmk_holes)
 export(lmk_indices)
 export(lmk_neighbourhoods)
 export(lmk_set_weights)
