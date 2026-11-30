@@ -18,6 +18,8 @@ Roxygen: list(markdown = TRUE)
 Suggests: 
     dplyr,
     igraph,
+    knitr,
+    rmarkdown,
     spatstat.explore,
     terra,
     testthat (>= 3.0.0)
@@ -25,3 +27,4 @@ Config/testthat/edition: 3
 Imports: 
     divspot,
     stats
+VignetteBuilder: knitr

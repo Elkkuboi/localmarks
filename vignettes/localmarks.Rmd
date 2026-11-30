@@ -1,0 +1,31 @@
+---
+title: "localmarks"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{localmarks}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(localmarks)
+```
+localmarks computes local indices of a marked point pattern. It finds the neighbours of each reference point within a radius and computes sums and statistics of their marks.
+
+
+Here is an example dataset of trees, which we would like to study/summarize.
+```{r}
+trees <- data.frame(
+  x = c(0, 1, 2, 5, 6),
+  y = 0,
+  h = c(10, 20, 30, 12, 18),
+  ba = c(0.01, 0.03, 0.05, 0.02, 0.02)
+)
+```
