@@ -39,9 +39,16 @@ A data frame with one row for each reference point. The first
 columns are \code{x}, \code{y}, \code{r}, \code{n} (sum of the weights of the neighbours,
 which is their number when the weights are 1), \code{intensity} (\code{n} per area)
 and \code{covered} (1 when there are neighbours, otherwise 0). After them come
-\verb{<column>_per_area} for each \code{total} column, \verb{<column>_<statistic>} for
-each \code{value} column, and \verb{<column>_gini_simpson} and \verb{<column>_mingling}
-for each \code{class} column. Mingling is the share of the other neighbours
+\verb{<column>_per_area} for each \code{total} column, \verb{<column>_<statistic>} and
+\verb{<column>_gini_conditional} for each \code{value} column, and
+\verb{<column>_gini_simpson} and \verb{<column>_mingling} for each \code{class} column.
+\verb{<column>_gini_conditional} and \verb{<column>_mingling} are included only when
+the points are their own reference points. The conditional Gini
+coefficient is the weighted sum of the absolute differences between the
+value of the point and the values of its other neighbours, divided by
+twice the weighted sum of the values of all its neighbours, the point
+itself included. It is \code{NA} when the point has no other neighbours or the
+sum of the values is 0. Mingling is the share of the other neighbours
 that are of another class than the point itself. A reference point
 without neighbours gets 0 for \code{n}, \code{intensity}, \code{covered} and the
 \code{total} columns and \code{NA} for the other indices.
@@ -49,9 +56,11 @@ without neighbours gets 0 for \code{n}, \code{intensity}, \code{covered} and the
 \description{
 Computes indices from the neighbours of each reference point. A column
 named in \code{total} is summed over the neighbours and given per area. A column
-named in \code{value} is summarised with statistics such as the mean. A column
-named in \code{class} gives the Gini-Simpson index and, when the points are
-their own reference points, the mingling index.
+named in \code{value} is summarised with statistics such as the mean and, when
+the points are their own reference points, with the conditional Gini
+coefficient, which compares the value of each point with the values of its
+other neighbours. A column named in \code{class} gives the Gini-Simpson index
+and, when the points are their own reference points, the mingling index.
 }
 \examples{
 trees <- data.frame(

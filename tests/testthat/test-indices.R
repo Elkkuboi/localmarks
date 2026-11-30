@@ -46,6 +46,18 @@ test_that("mingling is computed when the points are the reference points", {
   expect_equal(res$species_mingling, c(0, 0.5, 1, 0, 0))
 })
 
+test_that("the conditional Gini compares each point with its neighbours", {
+  nb <- lmk_neighbourhoods(example_points$x, example_points$y, r = 1.5)
+  res <- lmk_indices(example_points, nb, value = "h")
+  expect_equal(res$h_gini_conditional, c(1 / 6, 1 / 6, 0.1, 0.1, 0.1))
+})
+
+test_that("the conditional Gini is NA without other neighbours", {
+  nb <- lmk_neighbourhoods(example_points$x, example_points$y, r = 0.5)
+  res <- lmk_indices(example_points, nb, value = "h")
+  expect_equal(res$h_gini_conditional, rep(NA_real_, 5))
+})
+
 test_that("per multiplies the densities", {
   one <- lmk_indices(example_points, example_nb(), total = "ba")
   ten <- lmk_indices(example_points, example_nb(), total = "ba", per = 10)
