@@ -8,11 +8,14 @@ computes sums and statistics of their marks.
 
 localmarks needs the divspot package. It is not on CRAN, and its GitHub
 repository is private, so you need access to it from its author. divspot in
-turn needs dplyr, igraph, spatstat.explore and terra.
+turn needs dplyr, igraph, spatstat.explore and terra. localmarks is tested
+with one commit of divspot, so install that commit:
 
 ``` r
 install.packages(c("remotes", "dplyr", "igraph", "spatstat.explore", "terra"))
-remotes::install_github("antiphon/divspot")
+remotes::install_github(
+  "antiphon/divspot@ead26a7a2f743c69dceecf2cb7d3360ba8d5a835"
+)
 remotes::install_github("Elkkuboi/localmarks")
 ```
 
@@ -79,4 +82,16 @@ p <- matrix(res$p, nrow = 150)
 image(unique(grid$x), unique(grid$y), p, asp = 1, xlab = "x", ylab = "y",
       col = hcl.colors(12, "Blues", rev = TRUE))
 points(trees$x, trees$y, pch = ".")
+```
+
+`lmk_holes()` takes the grid points whose `p` is greater than `prob` and
+groups the ones that are close to each other into holes. Here all 37 of them
+are within 3.5 of the centre of the gap and make one hole:
+
+``` r
+holes <- lmk_holes(res, prob = 0.85)
+table(holes$hole)
+#>
+#>  1
+#> 37
 ```

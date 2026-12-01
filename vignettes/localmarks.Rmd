@@ -17,15 +17,255 @@ knitr::opts_chunk$set(
 ```{r setup}
 library(localmarks)
 ```
-localmarks computes local indices of a marked point pattern. It finds the neighbours of each reference point within a radius and computes sums and statistics of their marks.
 
+localmarks computes local indices of a marked point pattern, such as a map of
+trees. For each reference point it finds the neighbours within a radius and
+computes sums and statistics of their marks, for example the volume per area
+or the mean height around the point. It can also look for gaps in the pattern
+with a donut test.
 
-Here is an example dataset of trees, which we would like to study/summarize.
+You can list the help pages of all the functions with
+
+```{r, eval = FALSE}
+help(package = "localmarks")
+```
+
+## The data
+
+We use a pattern that is small enough to check every number by hand: five
+trees in a row. Each tree has a height (m), a volume (m³) and a species.
+
 ```{r}
 trees <- data.frame(
-  x = c(0, 1, 2, 5, 6),
+  x = c(1, 2, 3, 7, 8),
   y = 0,
-  h = c(10, 20, 30, 12, 18),
-  ba = c(0.01, 0.03, 0.05, 0.02, 0.02)
+  height = c(10, 20, 30, 28, 32),
+  volume = c(0.1, 0.3, 0.8, 0.7, 0.9),
+  species = c("spruce", "spruce", "birch", "birch", "birch")
+)
+trees
+```
+
+The indices are computed around reference points. They can be anywhere, for
+example on a grid over the map. Here we take two of them, A at x = 0 and B at
+x = 7.5. In the figure the trees are circles and the reference points red
+crosses.
+
+```{r, fig.width = 6, fig.height = 3.5}
+reference_points <- data.frame(x = c(0, 7.5), y = 0)
+plot(trees$x, trees$y, xlim = c(-1, 9), xlab = "x", ylab = "y")
+points(reference_points, pch = 4, col = "red", cex = 2)
+```
+
+## Neighbourhoods
+
+First we find the neighbours of each reference point, the trees that are at
+most `r` away from it. `lmk_neighbourhoods()` takes the coordinates of the
+trees, the radius and the reference points.
+
+```{r}
+nb <- lmk_neighbourhoods(trees$x, trees$y, r = 4, at = reference_points)
+nb$pairs
+```
+
+Each row of `nb$pairs` is a reference point and one of its neighbours. `from`
+is the number of the reference point (1 for A and 2 for B), `to` is the row
+of the tree in `trees`, `d` is the distance between them and `w` is the
+weight of the neighbour, which is 1 until we change it. A has trees 1, 2 and
+3 as neighbours, 1, 2 and 3 m away, and B has trees 4 and 5, both 0.5 m
+away. Tree 3 is 4.5 m from B, so it is not a neighbour of B.
+
+Besides the pairs, `nb` holds the area of each neighbourhood (here
+π · 4² ≈ 50.27 m²), the reference points, the radius and whether the trees
+are their own reference points. All the indices below are computed from this
+list.
+
+## Indices
+
+`lmk_indices()` computes the indices from the neighbourhoods. We tell it
+which columns of `trees` to use and how. A column given in `value`, such as
+the height, is summarised with statistics. Here with just one of them, the
+mean:
+
+```{r}
+lmk_indices(trees, nb, value = "height", stats = "mean")
+```
+
+The first columns are always the same: the reference point (`x`, `y`), the
+radius `r`, the number of neighbours `n`, the `intensity`, which is `n`
+divided by the area, and `covered`, which is 1 when the reference point has
+neighbours. `height_mean` is the mean height of the neighbours,
+(10 + 20 + 30) / 3 = 20 for A and (28 + 32) / 2 = 30 for B.
+
+Without `stats` we get all five statistics: the mean, standard deviation,
+maximum, Gini coefficient and Bowley skewness.
+
+```{r}
+lmk_indices(trees, nb, value = "height")
+```
+
+The standard deviation of A is 10, the same as `sd(c(10, 20, 30))`. The
+Bowley skewness needs at least four values, so it is `NA` for both.
+
+A column given in `class`, such as the species, gives the Gini-Simpson index:
+the share of the pairs of two different neighbours that are of different
+species.
+
+```{r}
+lmk_indices(trees, nb, class = "species")
+```
+
+A has two spruces and a birch. Of their three pairs, two have different
+species, which gives 2 / 3. Both neighbours of B are birches, which gives 0.
+
+A column given in `total`, such as the volume, is summed over the neighbours
+and divided by the area of the neighbourhood.
+
+```{r}
+lmk_indices(trees, nb, total = "volume")
+```
+
+For A this is (0.1 + 0.3 + 0.8) / 50.27 = 0.0239 m³ per m². With
+coordinates in metres, `per = 1e4` would give it per hectare.
+
+We can also give our own statistics as a named list of functions. Each
+function gets the values `v` and the weights `w` of the neighbours of one
+reference point and returns one number. The name in the list becomes the
+name of the column.
+
+```{r}
+my_stats <- list(range = function(v, w) max(v) - min(v))
+lmk_indices(trees, nb, value = "height", stats = my_stats)
+```
+
+The heights around A range from 10 to 30 and around B from 28 to 32. All
+three kinds of columns can be given in one call, and each can name several
+columns.
+
+## Indices around each tree
+
+When `at` is left out, the trees themselves are the reference points. Each
+tree is then also its own neighbour, at distance 0, so the indices include
+the tree itself. Only two indices compare the tree with its other
+neighbours: the mingling of a `class` column and the conditional Gini
+coefficient of a `value` column.
+
+```{r}
+nb_trees <- lmk_neighbourhoods(trees$x, trees$y, r = 4)
+lmk_indices(
+  trees, nb_trees,
+  value = "height", class = "species", stats = "mean"
 )
 ```
+
+The mean height around tree 1 is (10 + 20 + 30) / 3 = 20, with its own
+height included. Trees 3 and 4 are exactly 4 m apart, and a tree exactly `r`
+away is a neighbour, so tree 3 has four neighbours, itself among them.
+
+The mingling of tree 1 is the share of its other neighbours that are of
+another species. Tree 2 is a spruce like tree 1 and tree 3 is a birch, which
+gives 0.5. The conditional Gini coefficient of tree 1 is the sum of the
+height differences to its other neighbours, |20 − 10| + |30 − 10| = 30,
+divided by twice the sum of the heights of its neighbourhood,
+2 · (10 + 20 + 30) = 120, which gives 0.25.
+
+## Donut test for gaps
+
+`lmk_donut()` looks for gaps in the pattern. Around each reference point it
+places a donut: an inner disc of radius `r` and around it a ring of the same
+area, out to the radius √2 · `r`. Where the trees are evenly spread, about
+half of the trees of the donut are in the ring, and in the middle of a gap
+almost all of them are. `p` is the posterior probability that the share of
+the ring is greater than `theta0`.
+
+```{r}
+lmk_donut(trees$x, trees$y, r = 4, at = reference_points, theta0 = 0.85)
+```
+
+With the radius 4, the disc of A holds trees 1, 2 and 3, and its ring, from
+4 to 5.66 m, is empty. With the default flat prior, the share of the ring
+has the posterior distribution Beta(`n_ring` + 1, `n_in` + 1), here
+Beta(1, 4), so `p` is 0.15⁴ = 0.0005: A is clearly not in a gap. The disc
+of B holds trees 4 and 5 and its ring trees 2 and 3, so half of its trees
+are in the ring, and its `p` is small too. With a smaller radius the donuts
+hold fewer trees:
+
+```{r}
+donut <- lmk_donut(
+  trees$x, trees$y,
+  r = 1.5, at = reference_points, theta0 = 0.85
+)
+donut
+```
+
+Now the disc of A holds tree 1 and its ring tree 2, and B has only trees 4
+and 5 in its disc.
+
+`lmk_holes()` takes the reference points whose `p` is greater than `prob`,
+the hole points, and groups the ones that are close to each other into
+holes. The results of several radii can be stacked with `rbind()`, and each
+hole point then gets the smallest radius where its `p` is greater than
+`prob`. With five trees `p` stays small, so we use the low limit
+`prob = 0.01` here only to show the steps. A real map has far more trees.
+
+```{r}
+lmk_holes(donut, prob = 0.01)
+```
+
+A is the only hole point, and it makes hole 1.
+
+## Weights
+
+Until now every neighbour has had the weight 1. `lmk_set_weights()` gives
+each neighbour a weight by its distance from the reference point. Here we
+use the kernel 1 − d / 4, which falls from 1 at the reference point to 0 at
+the radius.
+
+```{r}
+kernel <- function(d) 1 - d / 4
+nb_kernel <- lmk_set_weights(nb, kernel)
+nb_kernel$pairs
+nb_kernel$area
+```
+
+Only the neighbourhoods change. `w` is now 1 − d / 4, so the neighbours of A,
+1, 2 and 3 m away, get the weights 0.75, 0.5 and 0.25. The area becomes the
+weighted area of the circle, the integral of (1 − d / 4) · 2πd from 0 to 4,
+which is π · 4² / 3 ≈ 16.76 m².
+
+```{r}
+lmk_indices(trees, nb_kernel, value = "height", stats = "mean")
+```
+
+`n` is now the sum of the weights, 1.5 for A, and the mean height is
+weighted, (0.75 · 10 + 0.5 · 20 + 0.25 · 30) / 1.5 = 16.67. Both neighbours
+of B are equally far, so its mean height stays 30.
+
+## Zones
+
+Sometimes the neighbours should come only from the same zone as the
+reference point, for example from the same stand. `lmk_cut_by_zone()` drops
+the pairs where the tree and the reference point are in different zones.
+Here trees 1 and 2 are in zone 1 and trees 3, 4 and 5 in zone 2, and A is in
+zone 1 and B in zone 2. When the trees are their own reference points,
+`zone_at` can be left out.
+
+```{r}
+zone <- c("1", "1", "2", "2", "2")
+nb_zone <- lmk_cut_by_zone(nb, zone, zone_at = c("1", "2"))
+nb_zone$pairs
+```
+
+The pair of A and tree 3, row 3, is gone.
+
+```{r}
+lmk_indices(
+  trees, nb_zone,
+  value = "height", class = "species", stats = "mean"
+)
+```
+
+A now has only the two spruces as neighbours, so its mean height is 15 and
+its Gini-Simpson index 0. The area of the neighbourhood does not change, so
+the intensity and the `total` columns are too small close to the border of a
+zone.
